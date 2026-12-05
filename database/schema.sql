@@ -37,6 +37,7 @@ VALUES
 ('MESA-4', 8, 'disponible', NOW(), NOW())
 ON DUPLICATE KEY UPDATE numero = VALUES(numero);
 
+-- Semilla idempotente: no duplica si el setup se ejecuta dos veces
 INSERT INTO reservas (nombre_cliente, telefono_cliente, cantidad_personas, fecha, hora, observaciones, estado, mesa_id, created_at, updated_at)
-VALUES
-('Carlos Ramirez', '3001234567', 4, '2026-06-10', '19:00:00', 'Reserva familiar', 'confirmada', 2, NOW(), NOW());
+SELECT 'Carlos Ramirez', '3001234567', 4, '2026-06-10', '19:00:00', 'Reserva familiar', 'confirmada', 2, NOW(), NOW() FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM reservas WHERE nombre_cliente = 'Carlos Ramirez' AND fecha = '2026-06-10' AND hora = '19:00:00' AND mesa_id = 2);
